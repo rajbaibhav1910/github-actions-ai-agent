@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # Regenerate the README screenshots from REAL runs. Needs: Ollama running with gemma4, `temporal server start-dev`
 # (with the UI, i.e. not --headless), a filled .env, and Google Chrome. Takes about 15 minutes (Supermemory is slow).
 #   bash scripts/make_screenshots.sh
@@ -27,7 +27,8 @@ shot 03-redaction-demo     "uv run python demos/05_redaction.py" 40 uv run pytho
 
 $RUN python worker.py > "$TMP/worker.log" 2>&1 &
 WORKER=$!
-sleep 8
+sleep 8  # wait for worker to start
+
 shot 04-ask                "uv run --env-file .env python ask.py $USER_ID \"what failed recently on $REPO?\"" 30 \
   $RUN python ask.py "$USER_ID" "what failed recently on $REPO?"
 
@@ -57,7 +58,10 @@ shot 08-demo-durability    "uv run --env-file .env python demos/01_durability.py
 shot 09-demo-replay        "uv run python demos/02_replay.py" 20 uv run python demos/02_replay.py
 
 # Temporal UI (the durability workflow shows the retried model call)
-DUR=$(ls -t "$TMP"/08-demo-durability.txt >/dev/null 2>&1 && grep -o "demo-durability-[a-z0-9]*" "$TMP/08-demo-durability.txt" | head -1)
+DUR=$(
+  ls -t "$TMP"/08-demo-durability.txt >/dev/null 2>&1 &&
+  grep -o "demo-durability-[a-z0-9]*" "$TMP/08-demo-durability.txt" | head -1
+)
 ui ui-workflows "http://localhost:8233/namespaces/default/workflows?query=ExecutionStatus%3D%22Completed%22" --size 1600x800
-[ -n "$DUR" ] && ui ui-durability-history "http://localhost:8233/namespaces/default/workflows/$DUR" --size 1600x1300
-echo "done. screenshots in $OUT"
+[ -n "$DUR" ] && ui ui-durability-history http://localhost:8233/namespaces/default/workflows/$DUR --size 1600x1300
+echo "done. screenshots in $OUT
