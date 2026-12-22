@@ -1,4 +1,4 @@
-"""Start the Temporal worker. Registers the Ollama model under the alias the workflow uses."""
+﻿"""Start the Temporal worker and register the Ollama model under the workflow's alias."""
 import asyncio
 import os
 
@@ -11,6 +11,7 @@ from temporalio.worker import Worker
 from github_tools import GITHUB_ACTIVITIES
 from memory import recall, remember
 from workflow import MODEL_ALIAS, TriageWorkflow
+
 
 TASK_QUEUE = "ci-triage"
 
