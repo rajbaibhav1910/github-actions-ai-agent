@@ -1,4 +1,4 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 Everything needed to understand, run, change or recreate this repo. Read this first. [`README.md`](README.md) is for
 humans; the deeper explanations are in [`docs/`](docs/).
@@ -53,7 +53,7 @@ Google Chrome (screenshots only), and a filled `.env` (copy `.env.example`).
 
 ```bash
 uv sync
-temporal server start-dev                    # WITHOUT --headless, or the UI at :8233 is off
+temporal server start-dev                    # WITHOUT --headless, or the UI at :8233 will be off
 uv run --env-file .env python worker.py
 uv run --env-file .env python ask.py alice "what failed recently on owner/repo?"
 uv run pytest -q && uv run ruff check .      # offline checks (also what CI runs)
@@ -76,10 +76,10 @@ without the other.
 ## Gotchas that cost real time (read before changing things)
 
 1. **Plugin import paths.** `from temporalio.contrib.google_adk_agents import GoogleAdkPlugin, TemporalModel` and
-   `from temporalio.contrib.google_adk_agents.workflow import activity_as_tool`. There is no `temporalio.google_adk`.
+   from temporalio.contrib.google_adk_agents.workflow import activity_as_tool. There is no `temporalio.google_adk`.
 2. **LiteLLM isn't installed by `temporalio[google-adk]`.** Use `google-adk[extensions]`.
 3. **Use `ollama_chat/<model>`, never `ollama/`** (the latter causes tool-call loops). ADK has no `ChatOllama`; the
-   equivalent is `LiteLlm`.
+   equivalent is LiteLlm`.
 4. **The model alias must be registered on the worker** (`LLMRegistry.register(OllamaGemma)` before the first model
    activity), and `OllamaGemma.generate_content_async` must set `llm_request.model = self.model`, because LiteLlm prefers
    `llm_request.model` (the alias) and otherwise fails with "LLM Provider NOT provided".
@@ -152,12 +152,12 @@ worked:
 5. Write the six agent files, run the full flow with the same `user_id` twice, verify replies against the GitHub API.
 6. Kill the worker mid model call; replay a finished history; then write and run the evals.
 7. Add docs, demos, offline tests, CI, the banner/cards and screenshots, and a final fresh-checkout test
-   (`uv sync --frozen && uv run pytest`).
+  (`uv sync --frozen && uv run pytest`.
 
 ## Decisions log
 
 - **Name `github-actions-ai-agent`**, not `production-ai-agent`, because the latter overclaims.
-- Files split by concern (not one monolith) for readability; agent stays ~250 lines.
+- Files split by concern (!one monolith) for readability; agent stays ~250 lines.
 - Real screenshots from real runs; the owner supplied the Supermemory console captures.
 - The 5 s recall timeout stays the default but is env-tunable because Supermemory latency makes it fail open often.
 - The follow-up used in docs ("which failed run ids did you tell me about earlier?") is one that extracted memories can
